@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de WhatsApp</title>
+    <link rel="stylesheet" href="/static/css/estilos.css">
+</head>
+<body>
+    <header>
+        <div class="university-logo">
+            <img src="/static/imagenes/Espe-Angular-Logo.png" alt="Logo Universidad">
+        </div>
+        <h1>Analiza tu Chat de WhatsApp!</h1>
+    </header>
+    
+    <main>
+        <section class="upload-section">
+            <h2>Cargar archivo de chat en formato txt</h2>
+            <p>Sube el archivo .txt exportado para realizar el análisis</p>
+            
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <div class="file-upload">
+                    <input type="file" name="file" id="file" accept=".txt" required>
+                    <label for="file">Seleccionar archivo</label>
+                </div>
+                <button type="submit" class="analyze-btn">Analizar chat</button>
+            </form>
+            
+            <div class="instructions">
+                <h3>Hecho por Harvey Fonseca</h3>
+                <ul>
+                    <li>Interface Web para la aplicación de Análisis de chats de WhatsApp</li>
+                    <li>Inteligencia Artificial NRC: 23388</li>
+                    <li>Ingeniero Mauricio Loachamin</li>
+                    <li>Examen Final</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>Desarrollado para Inteligencia Artificial por Harvey Fonseca &copy</p>
+    </footer>
+</body>
+</html>

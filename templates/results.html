@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis - Resultados</title>
+    <link rel="stylesheet" href="/static/css/estilos.css">
+</head>
+<body>
+    <header>
+        <div class="university-logo">
+            <img src="/static/imagenes/Espe-Angular-Logo.png" alt="Logo Universidad">
+        </div>
+        <h1>Resultados del Análisis</h1>
+        <a href="/" class="back-btn">Nuevo análisis</a>
+    </header>
+    
+    <main>
+        <section class="general-stats">
+            <h2>Estadísticas Generales</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Mensajes totales</h3>
+                    <p>{{ stats.total_messages }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Archivos multimedia</h3>
+                    <p>{{ stats.media_messages }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Emojis enviados</h3>
+                    <p>{{ stats.emojis }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Enlaces compartidos</h3>
+                    <p>{{ stats.links }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Palabras totales</h3>
+                    <p>{{ stats.total_words }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Emojis diferentes</h3>
+                    <p>{{ stats.unique_emojis }}</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="author-stats">
+            <h2>Estadísticas por Participante</h2>
+            <div class="authors-container">
+                {% for author, author_stats in stats.authors.items() %}
+                <div class="author-card">
+                    <h3>{{ author|title }}</h3>
+                    <div class="author-stats-grid">
+                        <div>
+                            <h4>Mensajes</h4>
+                            <p>{{ author_stats.messages }}</p>
+                        </div>
+                        <div>
+                            <h4>Palabras/mensaje</h4>
+                            <p>{{ author_stats.words_per_message }}</p>
+                        </div>
+                        <div>
+                            <h4>Multimedia</h4>
+                            <p>{{ author_stats.media }}</p>
+                        </div>
+                        <div>
+                            <h4>Emojis</h4>
+                            <p>{{ author_stats.emojis }}</p>
+                        </div>
+                        <div>
+                            <h4>Enlaces</h4>
+                            <p>{{ author_stats.links }}</p>
+                        </div>
+                        <div>
+                            <h4>Tiempo respuesta</h4>
+                            <p>{{ stats.response_times[author] }} min</p>
+                        </div>
+                    </div>
+                    
+                    <div class="top-words">
+                        <h4>Palabras más usadas</h4>
+                        <ul>
+                            {% for word, freq in stats.top_words[author] %}
+                            <li>{{ word }}: {{ freq }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        
+        <section class="graphs-section">
+            <h2>Visualizaciones</h2>
+            
+            <div class="graph-card">
+                <h3>Nube de palabras</h3>
+                <img src="data:image/png;base64,{{ graphs.wordcloud }}" alt="WordCloud">
+            </div>
+            
+            <div class="graph-card">
+                <h3>Mensajes a lo largo del tiempo</h3>
+                {{ graphs.messages_over_time|safe }}
+            </div>
+            
+            <div class="graph-card">
+                <h3>Top 10 fechas con más mensajes</h3>
+                <img src="data:image/png;base64,{{ graphs.top_dates }}" alt="Top Dates">
+            </div>
+            
+            <div class="graph-card">
+                <h3>Distribución por día de la semana</h3>
+                {{ graphs.weekday_distribution|safe }}
+            </div>
+            
+            <div class="graph-card">
+                <h3>Distribución de emojis</h3>
+                {{ graphs.emoji_distribution|safe }}
+            </div>
+        </section>
+        
+        <section class="message-extremes">
+            <div class="long-messages">
+                <h3>5 mensajes más largos</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Autor</th>
+                            <th>Mensaje</th>
+                            <th>Longitud</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for msg in stats.longest_messages %}
+                        <tr>
+                            <td>{{ msg.Author|title }}</td>
+                            <td class="message-content">{{ msg.Message|truncate(100) }}</td>
+                            <td>{{ msg.Length }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="short-messages">
+                <h3>5 mensajes más cortos</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Autor</th>
+                            <th>Mensaje</th>
+                            <th>Longitud</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for msg in stats.shortest_messages %}
+                        <tr>
+                            <td>{{ msg.Author|title }}</td>
+                            <td class="message-content">{{ msg.Message }}</td>
+                            <td>{{ msg.Length }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section class="balanced-days">
+            <h3>Días con conversación más equilibrada</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        {% for author in stats.authors.keys() %}
+                        <th>{{ author|title }}</th>
+                        {% endfor %}
+                        <th>Diferencia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in stats.balanced_days %}
+                    <tr>
+                        <td>{{ day.Date }}</td>
+                        {% for author in stats.authors.keys() %}
+                        <td>{{ day[author] }}</td>
+                        {% endfor %}
+                        <td>{{ day.Diferencia }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+    
+    <footer>
+        <p>Desarrollado para Inteligencia Artificial por Harvey Fonseca &copy</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+flask
+pandas
+numpy
+nltk
+emoji
+regex
+matplotlib
+plotly
+wordcloud
