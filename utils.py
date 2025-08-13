@@ -160,7 +160,6 @@ def calculate_stats(df):
 def generate_graphs(df):
     graphs = {}
     
-    # WordCloud
     STOPWORDS = set(stopwords.words('spanish'))
     STOPWORDS.update(set([
         "si", "multimedia", "omitido", "ra", "ga", "na", "ani", "em", "ki",
@@ -180,13 +179,11 @@ def generate_graphs(df):
     graphs['wordcloud'] = base64.b64encode(img_buffer.read()).decode('utf-8')
     plt.close()
     
-    # Gráfico de mensajes por fecha
     date_df = df.groupby("Date").size().reset_index(name='MessageCount')
     fig = px.line(date_df, x="Date", y="MessageCount", title='Número de mensajes a lo largo del tiempo')
     fig.update_xaxes(nticks=20)
     graphs['messages_over_time'] = fig.to_html(full_html=False)
     
-    # Top 10 fechas con más mensajes
     top_dates = df['Date'].value_counts().head(10).sort_values()
     plt.figure(figsize=(10, 5))
     top_dates.plot.bar(color='#F97A00')
@@ -201,7 +198,6 @@ def generate_graphs(df):
     graphs['top_dates'] = base64.b64encode(img_buffer.read()).decode('utf-8')
     plt.close()
     
-    # Distribución por día de la semana
     def dayofweek(i):
         dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
         return dias[i]
@@ -226,19 +222,18 @@ def generate_graphs(df):
             )
         ),
         title="Distribución de mensajes por día de la semana",
-        showlegend=False  # Corregido aquí
+        showlegend=False  
     )
     graphs['weekday_distribution'] = fig.to_html(full_html=False)
     
-    # Distribución de emojis
+    
     total_emojis_list = [a for b in df.emoji for a in b]
     emoji_dict = dict(collections.Counter(total_emojis_list))
     emoji_sorted = sorted(emoji_dict.items(), key=lambda x: x[1], reverse=True)
     emoji_df = pd.DataFrame(emoji_sorted, columns=['emoji', 'count'])
     
     if not emoji_df.empty:
-        fig = px.pie(  # Corregido aquí
-            emoji_df,
+        fig = px.pie( 
             values='count',
             names='emoji',
             title='Distribución de Emojis'
